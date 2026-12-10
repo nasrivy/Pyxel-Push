@@ -74,6 +74,65 @@ class App:
             self.reset_level()
             self.scene = "jeu"
 
+
+    def collision_mur(self, x, y):
+        if y < 0 or y >= len(self.grid):
+            return True
+
+
+        if x < 0 or x >= len(self.grid[y]):
+            return True
+
+
+        return self.grid[y][x] == "#"
+
+    def deplacer(self, dx, dy):
+        nx = self.px + dx
+        ny = self.py + dy
+
+
+        if self.collision_mur(nx, ny):
+            return
+
+
+        case = self.grid[ny][nx]
+
+
+        if case == "$" or case == "*":
+            caisse_x = nx + dx
+            caisse_y = ny + dy
+
+
+            if self.collision_mur(caisse_x, caisse_y):
+                return
+
+
+            case_derriere = self.grid[caisse_y][caisse_x]
+
+
+            if case_derriere == " ":
+                self.grid[caisse_y][caisse_x] = "$"
+            elif case_derriere == ".":
+                self.grid[caisse_y][caisse_x] = "*"
+            else:
+                return
+
+
+        self.grid[self.py][self.px] = self.dessous
+
+
+        if case == "." or case == "*":
+            self.dessous = "."
+            self.grid[ny][nx] = "+"
+        else:
+            self.dessous = " "
+            self.grid[ny][nx] = "@"
+
+
+        self.px = nx
+        self.py = ny
+        self.compteur += 1
+    
     def update(self):
         if self.scene == "menu":
             if pyxel.btnp(pyxel.KEY_DOWN):
@@ -89,11 +148,25 @@ class App:
         elif self.scene == "jeu":
             if pyxel.btnp(pyxel.KEY_F):
                 self.scene = "menu"
+
+
             elif pyxel.btnp(pyxel.KEY_R):
                 self.reset_level()
-            if check_victory(self.grid):
-                self.scene = "victoire"
 
+
+            else:
+                if pyxel.btnp(pyxel.KEY_RIGHT):
+                    self.deplacer(1, 0)
+                elif pyxel.btnp(pyxel.KEY_LEFT):
+                    self.deplacer(-1, 0)
+                elif pyxel.btnp(pyxel.KEY_UP):
+                    self.deplacer(0, -1)
+                elif pyxel.btnp(pyxel.KEY_DOWN):
+                    self.deplacer(0, 1)
+
+
+                if check_victory(self.grid):
+                    self.scene = "victoire"
         elif self.scene == "victoire":
             if pyxel.btnp(pyxel.KEY_RETURN):
                 self.change_level()
