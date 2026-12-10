@@ -1,5 +1,5 @@
 import pyxel
-from levels import load_level, check_victory
+from levels import load_level, check_victory, restart_level, next_level
 
 
 # "#" = mur
@@ -35,33 +35,47 @@ def draw_niveau(niveau, hauteur):
 
 
 class App:
-
     def __init__(self):
         pyxel.init(160, 120, title="Pyxel Push")
         pyxel.load("mygame.pyxres")
-        self.scene = "menu"      # écran affiché au départ
-        self.choix = 0           # option sélectionnée : 0 = Jouer, 1 = Quitter
+        self.scene = "menu"
+        self.choix = 0
         self.niveau = 1
         self.grid = load_level(self.niveau)
-
-            # Position du joueur, trouvée dans la grille
-        for y, row in enumerate(self.grid):
-            for x, char in enumerate(row):
-                if char == "@":
-                    self.px, self.py = x, y
-
-    # Ce qui se trouve sous le joueur (sol ou cible)
-        self.dessous = " "
+        self.compteur = 0
+        self.find_player()
         pyxel.run(self.update, self.draw)
 
 
+    def find_player(self):
+        for y, row in enumerate(self.grid):
+            for x, char in enumerate(row):
+                if char == "@":
+                    self.px = x
+                    self.py = y
+                    self.dessous = " "
+                elif char == "+":
+                    self.px = x
+                    self.py = y
+                    self.dessous = "."
 
+    def reset_level(self):
+        self.grid = restart_level(self.niveau)
+        self.compteur = 0
+        self.find_player()
 
+    def change_level(self):
+        suivant = next_level(self.niveau)
+
+        if suivant is None:
+            self.scene = "fin"
+        else:
+            self.niveau = suivant
+            self.reset_level()
+            self.scene = "jeu"
 
     def update(self):
-
         if self.scene == "menu":
-            
             if pyxel.btnp(pyxel.KEY_DOWN):
                 self.choix = (self.choix + 1) % 2
             if pyxel.btnp(pyxel.KEY_UP):
@@ -73,34 +87,48 @@ class App:
                     pyxel.quit()
 
         elif self.scene == "jeu":
-            if pyxel.btnp(pyxel.KEY_F):   # retour au menu avec F
+            if pyxel.btnp(pyxel.KEY_F):
                 self.scene = "menu"
-            if check_victory(self.grid):
+
+            elif pyxel.btnp(pyxel.KEY_R):
+                self.reset_level()
+
+                
+
+            elif check_victory(self.grid):
                 self.scene = "victoire"
 
+        elif self.scene == "victoire":
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                self.change_level()
 
+        elif self.scene == "fin":
+            if pyxel.btnp(pyxel.KEY_F):
+                self.niveau = 1
+                self.reset_level()
+                self.scene = "menu"
 
     def draw(self):
-
         pyxel.cls(0)
+
         if self.scene == "menu":
             pyxel.text(55, 41, "Pyxel Push", 5)
             pyxel.text(60, 60, "Jouer", 7)
             pyxel.text(60, 70, "Quitter", 7)
-            
+
             # petit curseur jaune a coté
             pyxel.text(50, 60 + self.choix * 10, ">", 10)
 
-        elif self.scene == "jeu": # Evenement de début de jeu
-            draw_level(self.grid) 
-            draw_niveau(self.niveau,len(self.grid))
+        elif self.scene == "jeu":
+            draw_level(self.grid)
+            draw_niveau(self.niveau, len(self.grid))
 
-        elif self.scene == "victoire":  # Evenement de victoire de niveau
+        elif self.scene == "victoire":
             pyxel.cls(0)
             pyxel.text(40, 50, "Niveau termine !", 10)
             pyxel.text(30, 65, "Entree : niveau suivant", 7)
 
-        elif self.scene == "fin": # Evenement de fin de jeu
+        elif self.scene == "fin":
             pyxel.cls(0)
             pyxel.text(50, 50, "Bravo, c'est fini !", 10)
             pyxel.text(40, 65, "F : retour au menu", 7)
