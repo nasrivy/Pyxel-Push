@@ -16,6 +16,8 @@ SPRITES = {
     "@": (0, 8),   # joueur : visage
     "$": (16, 0),   # caisse : carré marron sur dégradé noir
     ".": (8, 0),   # cible : point jaune sur dégradé bleu et blanc
+    "*": (24, 0), # caisse sur une cible
+    "+": (32, 0), # joueur sur une cible
 }
 
 def draw_level(level):
