@@ -1,4 +1,5 @@
 import pyxel
+from levels import load_level
 
 
 # "#" = mur
@@ -7,14 +8,6 @@ import pyxel
 # "." = cible
 # espace = sol
 
-
-
-LEVEL = [
-    "############",
-    "#@   #######",
-    "##   $   .##",
-    "############",
-]
 
 # Coordonnées (u, v) dans la banque 0
 SPRITES = {
@@ -33,6 +26,9 @@ def draw_level(level):
             u, v = SPRITES[char]
             pyxel.blt(x, y, 0, u, v, 8, 8)
 
+def draw_niveau(niveau):
+    pyxel.text(4, 40, f"Niveau {niveau}", 7)
+
 
 
 
@@ -42,6 +38,17 @@ class App:
         pyxel.load("mygame.pyxres")
         self.scene = "menu"      # écran affiché au départ
         self.choix = 0           # option sélectionnée : 0 = Jouer, 1 = Quitter
+        self.niveau = 1
+        self.grid = load_level(self.niveau)
+
+            # Position du joueur, trouvée dans la grille
+        for y, row in enumerate(self.grid):
+            for x, char in enumerate(row):
+                if char == "@":
+                    self.px, self.py = x, y
+
+    # Ce qui se trouve sous le joueur (sol ou cible)
+        self.dessous = " "
         pyxel.run(self.update, self.draw)
 
     def update(self):
@@ -70,6 +77,7 @@ class App:
             pyxel.text(50, 60 + self.choix * 10, ">", 10)
 
         elif self.scene == "jeu":
-            draw_level(LEVEL)   # le niveau dessiné précédemment
+            draw_level(self.grid) 
+            draw_niveau(self.niveau)  # les fonctions écrites par Salsabil
 
 App()
