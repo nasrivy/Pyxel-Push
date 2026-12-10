@@ -28,8 +28,8 @@ def draw_level(level):
             u, v = SPRITES[char]
             pyxel.blt(x, y, 0, u, v, 8, 8)
 
-def draw_niveau(niveau):
-    pyxel.text(4, 40, f"Niveau {niveau}", 7)
+def draw_niveau(niveau, hauteur):
+    pyxel.text(4, hauteur * 8 + 4, f"Niveau {niveau}", 7)
 
 
 
@@ -80,6 +80,8 @@ class App:
 
         elif self.scene == "jeu":
             draw_level(self.grid) 
-            draw_niveau(self.niveau)  # les fonctions écrites par Salsabil
+            draw_niveau(self.niveau,len(self.grid))
+
+        
 
 App()
